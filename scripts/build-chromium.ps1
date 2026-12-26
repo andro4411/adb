@@ -23,13 +23,18 @@ try {
   if ($LASTEXITCODE -ne 0) { Stop-Build "Failed to checkout pinned source tag." }
   $actual = (git rev-parse HEAD).Trim()
   if ($actual -ne $Expected) { Stop-Build "Source integrity check failed: expected $Expected, got $actual." }
+  $brandSource = Join-Path $BuildRoot "repo\build\branding\BRANDING"
+  if (-not (Test-Path $brandSource)) { Stop-Build "ADB branding file is missing: $brandSource" }
+  $brandTargetDir = Join-Path $src "chrome\app\theme\adb"
+  New-Item -ItemType Directory -Force -Path $brandTargetDir | Out-Null
+  Copy-Item -Force $brandSource (Join-Path $brandTargetDir "BRANDING")
   if ($Sync -or -not (Test-Path "out\ADB\args.gn")) {
     & (Join-Path $depot "gclient.bat") sync --with_branch_heads --with_tags
     if ($LASTEXITCODE -ne 0) { Stop-Build "gclient sync failed." }
   }
   $out = Join-Path $src "out\ADB"
   New-Item -ItemType Directory -Force -Path $out | Out-Null
-  @('target_os="win"','target_cpu="x64"','is_debug=false','is_component_build=false','symbol_level=1','is_chrome_branded=false','enable_nacl=false') | Set-Content (Join-Path $out "args.gn") -Encoding utf8
+  @('target_os="win"','target_cpu="x64"','is_debug=false','is_component_build=false','symbol_level=1','is_chrome_branded=false','branding_file_path="//chrome/app/theme/adb/BRANDING"','enable_nacl=false') | Set-Content (Join-Path $out "args.gn") -Encoding utf8
   & (Join-Path $depot "gn.bat") gen $out
   if ($LASTEXITCODE -ne 0) { Stop-Build "GN generation failed." }
   & (Join-Path $depot "autoninja.bat") -C $out -j $Jobs chrome
