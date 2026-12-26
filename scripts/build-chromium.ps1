@@ -17,7 +17,8 @@ if (-not (Test-Path (Join-Path $src ".gclient"))) {
 }
 Push-Location $src
 try {
-  git fetch origin "tag" $Version
+  git fetch origin "refs/tags/$Version"
+  if ($LASTEXITCODE -ne 0) { Stop-Build "Failed to fetch pinned Chromium tag refs/tags/$Version." }
   if ($LASTEXITCODE -ne 0) { Stop-Build "Failed to fetch pinned source tag." }
   git checkout --detach $Tag
   if ($LASTEXITCODE -ne 0) { Stop-Build "Failed to checkout pinned source tag." }
