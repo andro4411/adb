@@ -26,16 +26,24 @@ try {
   $repoRoot = Split-Path -Parent $PSScriptRoot
   $brandSource = Join-Path $repoRoot "build\branding\BRANDING"
   if (-not (Test-Path $brandSource)) { Stop-Build "ADB branding file is missing: $brandSource" }
-  $brandTargetDir = Join-Path $src "chrome\app\theme\adb"
-  New-Item -ItemType Directory -Force -Path $brandTargetDir | Out-Null
-  Copy-Item -Force $brandSource (Join-Path $brandTargetDir "BRANDING")
+  Copy-Item -Force $brandSource (Join-Path $src "chrome\app\theme\chromium\BRANDING")
   if ($Sync -or -not (Test-Path "out\ADB\args.gn")) {
     & (Join-Path $depot "gclient.bat") sync --with_branch_heads --with_tags
     if ($LASTEXITCODE -ne 0) { Stop-Build "gclient sync failed." }
   }
+  $patchPath = Join-Path $repoRoot "patches\chromium\0001-adb-browser-desktop-palette.patch"
+  if (-not (Test-Path $patchPath)) { Stop-Build "ADB Chromium UI patch is missing: $patchPath" }
+  & git apply --check $patchPath 2>$null
+  if ($LASTEXITCODE -eq 0) {
+    & git apply $patchPath
+    if ($LASTEXITCODE -ne 0) { Stop-Build "Failed to apply ADB Chromium UI patch." }
+  } else {
+    & git apply --reverse --check $patchPath 2>$null
+    if ($LASTEXITCODE -ne 0) { Stop-Build "ADB Chromium UI patch does not apply cleanly to the pinned source." }
+  }
   $out = Join-Path $src "out\ADB"
   New-Item -ItemType Directory -Force -Path $out | Out-Null
-  @('target_os="win"','target_cpu="x64"','is_debug=false','is_component_build=false','symbol_level=1','is_chrome_branded=false','branding_file_path="//chrome/app/theme/adb/BRANDING"','enable_nacl=false') | Set-Content (Join-Path $out "args.gn") -Encoding utf8
+  @('target_os="win"','target_cpu="x64"','is_debug=false','is_component_build=false','symbol_level=1','is_chrome_branded=false','enable_nacl=false') | Set-Content (Join-Path $out "args.gn") -Encoding utf8
   & (Join-Path $depot "gn.bat") gen $out
   if ($LASTEXITCODE -ne 0) { Stop-Build "GN generation failed." }
   & (Join-Path $depot "autoninja.bat") -C $out -j $Jobs chrome
