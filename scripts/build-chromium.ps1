@@ -64,7 +64,7 @@ try {
   Copy-Item -Force $logoSvgPath (Join-Path $themeRoot "product_logo.svg")
   Add-Type -AssemblyName System.Drawing
   foreach ($size in @(16, 24, 48, 64, 128, 256)) {
-    $icon = New-Object System.Drawing.Icon($windowsIcon, $size, $size)
+    $icon = [System.Drawing.Icon]::new($windowsIcon, $size, $size)
     try {
       $bitmap = $icon.ToBitmap()
       try {
