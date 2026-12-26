@@ -41,6 +41,10 @@ try {
     & git apply --reverse --check $patchPath 2>$null
     if ($LASTEXITCODE -ne 0) { Stop-Build "ADB Chromium UI patch does not apply cleanly to the pinned source." }
   }
+  $patchedSource = Join-Path $src "chrome\browser\ui\color\chrome_color_mixer.cc"
+  if (-not (Select-String -Path $patchedSource -Pattern "ADB Browser desktop palette" -Quiet)) {
+    Stop-Build "ADB desktop palette patch verification failed."
+  }
   $out = Join-Path $src "out\ADB"
   New-Item -ItemType Directory -Force -Path $out | Out-Null
   @('target_os="win"','target_cpu="x64"','is_debug=false','is_component_build=false','symbol_level=1','is_chrome_branded=false','enable_nacl=false') | Set-Content (Join-Path $out "args.gn") -Encoding utf8
