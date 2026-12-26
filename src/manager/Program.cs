@@ -8,6 +8,7 @@ internal sealed class Profile
 {
     public string Id { get; set; } = Guid.NewGuid().ToString("N");
     public string Name { get; set; } = "New profile";
+    public string ProxyServer { get; set; } = "";
 }
 
 internal sealed class Preferences
@@ -26,7 +27,7 @@ internal sealed class MainForm : Form
     private readonly ListBox list = new() { Dock = DockStyle.Fill, IntegralHeight = false, Font = new Font("Segoe UI", 10) };
     private readonly Label tagline = new() { AutoSize = true };
     private readonly Label footer = new() { Dock = DockStyle.Fill, AutoSize = false, TextAlign = ContentAlignment.MiddleLeft };
-    private readonly Button open = new() { AutoSize = true }, create = new() { AutoSize = true }, rename = new() { AutoSize = true }, delete = new() { AutoSize = true }, locate = new() { AutoSize = true }, language = new() { AutoSize = true }, appearance = new() { AutoSize = true };
+    private readonly Button open = new() { AutoSize = true }, create = new() { AutoSize = true }, rename = new() { AutoSize = true }, delete = new() { AutoSize = true }, proxy = new() { AutoSize = true }, locate = new() { AutoSize = true }, language = new() { AutoSize = true }, appearance = new() { AutoSize = true };
     private List<Profile> profiles = new();
     private Preferences preferences = new();
     private Color surface, card, textColor;
@@ -66,7 +67,7 @@ internal sealed class MainForm : Form
         body.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 30));
         body.Controls.Add(list, 0, 0);
         var actions = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, Padding = new Padding(16, 0, 0, 0) };
-        foreach (var button in new[] { open, create, rename, delete, locate, language, appearance })
+        foreach (var button in new[] { open, create, rename, delete, proxy, locate, language, appearance })
         {
             button.Width = 190;
             button.Height = 40;
@@ -81,6 +82,7 @@ internal sealed class MainForm : Form
         create.Click += (_, _) => CreateProfile();
         rename.Click += (_, _) => RenameProfile();
         delete.Click += (_, _) => DeleteProfile();
+        proxy.Click += (_, _) => ConfigureProxy();
         locate.Click += (_, _) => SelectChromium();
         language.Click += (_, _) => { preferences.Russian = !preferences.Russian; SavePreferences(); ApplyLanguage(); };
         appearance.Click += (_, _) => { preferences.Dark = !preferences.Dark; SavePreferences(); ApplyTheme(); ApplyLanguage(); };
@@ -180,6 +182,30 @@ internal sealed class MainForm : Form
         RefreshProfiles();
     }
 
+    private void ConfigureProxy()
+    {
+        var profile = Selected;
+        if (profile == null) return;
+        string? value = AskText(T("Profile proxy", "Прокси профиля"), profile.ProxyServer);
+        if (value == null) return;
+        value = value.Trim();
+        if (value.Length > 0 && !IsValidProxy(value))
+        {
+            MessageBox.Show(T("Enter a proxy as host:port or scheme://host:port (http, https, or socks5).", "Укажите прокси в формате host:port или scheme://host:port (http, https или socks5)."), "ADB Browser", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+        profile.ProxyServer = value;
+        SaveProfiles();
+        ApplyLanguage();
+    }
+
+    private static bool IsValidProxy(string value)
+    {
+        string candidate = value.Contains("://", StringComparison.Ordinal) ? value : "http://" + value;
+        if (!Uri.TryCreate(candidate, UriKind.Absolute, out var uri)) return false;
+        return (uri.Scheme == "http" || uri.Scheme == "https" || uri.Scheme == "socks5") && !string.IsNullOrWhiteSpace(uri.Host) && uri.Port > 0;
+    }
+
     private void LaunchProfile()
     {
         var profile = Selected;
@@ -206,6 +232,11 @@ internal sealed class MainForm : Form
             WorkingDirectory = Path.GetDirectoryName(preferences.ChromiumPath)!
         };
         start.ArgumentList.Add("--user-data-dir=" + folder);
+        if (!string.IsNullOrWhiteSpace(profile.ProxyServer))
+        {
+            string proxyValue = profile.ProxyServer.Contains("://", StringComparison.Ordinal) ? profile.ProxyServer : "http://" + profile.ProxyServer;
+            start.ArgumentList.Add("--proxy-server=" + proxyValue);
+        }
         start.ArgumentList.Add("--no-first-run");
         start.ArgumentList.Add("--no-default-browser-check");
         try { Process.Start(start); }
@@ -231,7 +262,7 @@ internal sealed class MainForm : Form
     private void UpdateButtons()
     {
         bool hasSelection = Selected != null;
-        open.Enabled = rename.Enabled = delete.Enabled = hasSelection;
+        open.Enabled = rename.Enabled = delete.Enabled = proxy.Enabled = hasSelection;
     }
 
     private string T(string english, string russian) => preferences.Russian ? russian : english;
@@ -242,11 +273,16 @@ internal sealed class MainForm : Form
         create.Text = T("Create profile", "Создать профиль");
         rename.Text = T("Rename", "Переименовать");
         delete.Text = T("Delete", "Удалить");
+        proxy.Text = T("Set proxy…", "Настроить прокси…");
         locate.Text = T("Locate Chromium…", "Найти Chromium…");
         language.Text = preferences.Russian ? "English" : "Русский";
         appearance.Text = preferences.Dark ? T("Light theme", "Светлая тема") : T("Dark theme", "Тёмная тема");
         tagline.Text = T("Local profiles · Your data stays on this PC", "Локальные профили · Данные остаются на компьютере");
-        footer.Text = T("Chromium engine · Profile data stored locally", "Движок Chromium · Данные профилей хранятся локально");
+        footer.Text = Selected == null
+            ? T("Chromium engine · Profile data stored locally", "Движок Chromium · Данные профилей хранятся локально")
+            : string.IsNullOrWhiteSpace(Selected.ProxyServer)
+                ? T("Proxy: direct connection", "Прокси: прямое подключение")
+                : T("Proxy: ", "Прокси: ") + Selected.ProxyServer;
     }
 
     private void ApplyTheme()
@@ -259,7 +295,7 @@ internal sealed class MainForm : Form
         ApplyThemeTo(this);
         list.BackColor = card;
         list.ForeColor = textColor;
-        foreach (var button in new[] { open, create, rename, delete, locate, language, appearance })
+        foreach (var button in new[] { open, create, rename, delete, proxy, locate, language, appearance })
         {
             button.FlatStyle = FlatStyle.Flat;
             button.FlatAppearance.BorderColor = preferences.Dark ? Color.FromArgb(54, 67, 94) : Color.FromArgb(218, 225, 237);
