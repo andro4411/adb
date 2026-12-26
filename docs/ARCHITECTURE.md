@@ -10,9 +10,9 @@ A release must use an explicit stable Chromium tag or commit. Floating revisions
 
 ### Browser shell
 
-Native desktop customization is implemented as ordered patches against the pinned Chromium source. The first patch applies the ADB light/dark frame, toolbar, and location-field palette. The second patch refines native tab geometry (slightly narrower tabs, more rounded upper corners, and lighter separators), gives toolbar glyphs a cyan hover/active accent, and restyles the app-menu section surfaces. All controls remain Chromium Views widgets, so tab dragging, hit testing, accessibility, menu commands, and native window behavior continue to use Chromium's own implementation.
+Native desktop customization is implemented as ordered patches against the pinned Chromium source. The patches apply the ADB light/dark frame, toolbar, and location-field palette; refine native tab geometry; and restyle app-menu surfaces. A third patch adds ADB vector artwork for back, forward, reload, stop, tab-close, and app-menu controls, then binds those glyphs to the existing Chromium Views buttons. The button classes, callbacks, command routing, accessibility names, context menus, and touch hit targets remain Chromium-owned.
 
-Both patches leave custom user themes on Chromium's original color path. The Windows high-contrast override remains later in the color-mixer pipeline. This stage does not replace the actual vector glyph artwork or Windows window/product icon assets; it changes the color treatment and native tab silhouette only. No external Chrome/Edge runtime or embedded WebView is used.
+The Windows branding stage copies the ADB SVG product mark and installs the ADB ICO at Chromium's existing Windows main-frame icon resource path. It also regenerates the product-logo PNG size variants from that ICO for Chromium's theme resources. Custom user themes remain on Chromium's original color path, and the Windows high-contrast override remains later in the color-mixer pipeline. No external Chrome/Edge runtime or embedded WebView is used.
 
 ### Profile service
 
