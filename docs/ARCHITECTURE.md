@@ -10,7 +10,9 @@ A release must use an explicit stable Chromium tag or commit. Floating revisions
 
 ### Browser shell
 
-A product-owned desktop shell provides tabs, address/search bar, navigation controls, profile picker, profile manager, appearance settings, and clear error surfaces. It must use Chromium browser APIs and supported extension points without weakening Chromium security boundaries.
+The first native Windows UI customization is implemented as a patch against the pinned Chromium source. It applies the ADB light/dark palette to the native frame, tab-strip frame, toolbar, and location field through Chromium's color provider. It preserves custom user themes and the Windows high-contrast override. The current patch changes visual colors, not tab geometry, button arrangement, or the underlying Views widget hierarchy.
+
+The next shell stages are to customize the tab shape/spacing, toolbar control layout, window icon/title resources, and product menu while retaining Chromium's native Views architecture. No external Chrome/Edge runtime or embedded WebView is used.
 
 ### Profile service
 
