@@ -31,19 +31,29 @@ try {
   $brandSource = Join-Path $repoRoot "build\branding\BRANDING"
   if (-not (Test-Path $brandSource)) { Stop-Build "ADB branding file is missing: $brandSource" }
   Copy-Item -Force $brandSource (Join-Path $src "chrome\app\theme\chromium\BRANDING")
-  $patchPath = Join-Path $repoRoot "patches\chromium\0001-adb-browser-desktop-palette.patch"
-  if (-not (Test-Path $patchPath)) { Stop-Build "ADB Chromium UI patch is missing: $patchPath" }
-  & git apply --check $patchPath 2>$null
-  if ($LASTEXITCODE -eq 0) {
-    & git apply $patchPath
-    if ($LASTEXITCODE -ne 0) { Stop-Build "Failed to apply ADB Chromium UI patch." }
-  } else {
-    & git apply --reverse --check $patchPath 2>$null
-    if ($LASTEXITCODE -ne 0) { Stop-Build "ADB Chromium UI patch does not apply cleanly to the pinned source." }
+  $patches = @(
+    @{ File = "0001-adb-browser-desktop-palette.patch"; Marker = "ADB Browser desktop palette"; Verify = "chrome\browser\ui\color\chrome_color_mixer.cc" },
+    @{ File = "0002-adb-tabs-toolbar-menu.patch"; Marker = "ADB Browser menu surfaces"; Verify = "chrome\browser\ui\color\chrome_color_mixer.cc" }
+  )
+  foreach ($entry in $patches) {
+    $patchPath = Join-Path $repoRoot ("patches\chromium\" + $entry.File)
+    if (-not (Test-Path $patchPath)) { Stop-Build "ADB Chromium UI patch is missing: $patchPath" }
+    & git apply --check $patchPath 2>$null
+    if ($LASTEXITCODE -eq 0) {
+      & git apply $patchPath
+      if ($LASTEXITCODE -ne 0) { Stop-Build "Failed to apply ADB Chromium UI patch: $($entry.File)" }
+    } else {
+      & git apply --reverse --check $patchPath 2>$null
+      if ($LASTEXITCODE -ne 0) { Stop-Build "ADB Chromium UI patch does not apply cleanly to the pinned source: $($entry.File)" }
+    }
+    $patchedSource = Join-Path $src $entry.Verify
+    if (-not (Select-String -Path $patchedSource -Pattern $entry.Marker -Quiet)) {
+      Stop-Build "ADB Chromium UI patch verification failed: $($entry.File)"
+    }
   }
-  $patchedSource = Join-Path $src "chrome\browser\ui\color\chrome_color_mixer.cc"
-  if (-not (Select-String -Path $patchedSource -Pattern "ADB Browser desktop palette" -Quiet)) {
-    Stop-Build "ADB desktop palette patch verification failed."
+  $tabStyleSource = Join-Path $src "chrome\browser\ui\tabs\tab_style.cc"
+  if ((Select-String -Path $tabStyleSource -Pattern "return 12;" -Quiet) -eq $false) {
+    Stop-Build "ADB tab geometry patch verification failed."
   }
   $out = Join-Path $src "out\ADB"
   New-Item -ItemType Directory -Force -Path $out | Out-Null
