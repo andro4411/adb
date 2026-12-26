@@ -1,5 +1,12 @@
 name: Windows Chromium build
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/build-chromium.ps1'
+      - 'build/branding/**'
+      - 'patches/chromium/**'
+      - '.github/workflows/windows-chromium.yml'
   workflow_dispatch:
     inputs:
       sync_deps:
