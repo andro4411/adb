@@ -58,6 +58,16 @@ try {
     Stop-Build "ADB product icon source files are missing."
   }
   $iconBytes = [Convert]::FromBase64String((Get-Content -Raw $iconBase64Path).Trim())
+  if ($iconBytes.Length -lt 22) { Stop-Build "ADB ICO header is truncated." }
+  $iconDataSize = [BitConverter]::ToUInt32($iconBytes, 14)
+  $iconDataOffset = [BitConverter]::ToUInt32($iconBytes, 18)
+  $iconEnd = [int64]$iconDataOffset + [int64]$iconDataSize
+  if ($iconDataOffset -lt 22 -or $iconEnd -gt $iconBytes.Length) {
+    Stop-Build "ADB ICO image payload is invalid."
+  }
+  if ($iconEnd -lt $iconBytes.Length) {
+    $iconBytes = $iconBytes[0..([int]$iconEnd - 1)]
+  }
   $themeRoot = Join-Path $src "chrome\app\theme\chromium"
   $windowsIcon = Join-Path $themeRoot "win\chromium.ico"
   [System.IO.File]::WriteAllBytes($windowsIcon, $iconBytes)
