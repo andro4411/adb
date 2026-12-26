@@ -16,12 +16,12 @@ ADB Browser is a Windows-first browser project built directly on Chromium, with 
 - Chromium source pinned to **159.0.8154.112**, tag `refs/tags/159.0.8154.112`, expected commit `320e043c27115e490236803d38a3bac84239eff5`.
 - Windows bootstrap and deterministic build scripts are in `scripts/`.
 - Chromium build applies the project-owned `build/branding/BRANDING` metadata while keeping Google Chrome branding disabled.
-- Ordered pinned-source patches in `patches/chromium/` customize the native frame, address field, tab silhouette/spacing, toolbar icon color states, and app-menu section surfaces in light and dark modes. The toolbar uses a restrained cyan hover accent over a slate palette. Custom user themes and Windows high-contrast colors are preserved.
+- Ordered pinned-source patches in `patches/chromium/` customize the native frame, address field, tab silhouette/spacing, toolbar states, and app-menu surfaces. ADB vector artwork is wired into the back/forward, reload/stop, tab-close, and app-menu buttons without replacing their native Chromium Views behavior. The build also installs the ADB SVG product mark and Windows ICO at Chromium's existing product-icon resource paths. Custom user themes and Windows high-contrast colors are preserved.
 - A manual GitHub Actions workflow targets a dedicated self-hosted Windows build runner.
 - A first Windows profile-manager prototype is in `src/manager/`. It creates local profiles and launches the selected Chromium executable with a unique `--user-data-dir`.
 - The manager has English/Russian labels and light/dark themes.
 
-**Important:** installer source and packaging workflow are now committed, but `ADB-Setup.exe` has not yet been compiled or tested. The Chromium engine has not yet been built on the dedicated Windows runner; the native UI patches are source-integrated but still require a clean compile. The current icon work changes toolbar glyph colors, not the underlying vector artwork or Windows application/window icon files. The C# manager has passed its Windows CI compile/publish check. The profile manager is an initial component, not the final integrated Chromium shell. Chromium currently supplies the tabs and address bar. Do not treat this as a release-ready browser yet.
+**Important:** installer source and packaging workflow are now committed, but `ADB-Setup.exe` has not yet been compiled or tested. The Chromium engine has not yet been built on the dedicated Windows runner; the native UI patches are source-integrated but still require a clean compile. The ADB vector-icon and Windows product-icon changes are source-integrated but still require a clean Chromium compile and visual/runtime verification. The C# manager has passed its Windows CI compile/publish check. The profile manager is an initial component, not the final integrated Chromium shell. Chromium currently supplies the tabs and address bar. Do not treat this as a release-ready browser yet.
 
 ## Windows installer
 
