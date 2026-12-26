@@ -15,11 +15,12 @@ ADB Browser is a Windows-first browser project built directly on Chromium, with 
 
 - Chromium source pinned to **159.0.8154.112**, tag `refs/tags/159.0.8154.112`, expected commit `320e043c27115e490236803d38a3bac84239eff5`.
 - Windows bootstrap and deterministic build scripts are in `scripts/`.
+- Chromium build applies the project-owned `build/branding/BRANDING` metadata while keeping Google Chrome branding disabled.
 - A manual GitHub Actions workflow targets a dedicated self-hosted Windows build runner.
 - A first Windows profile-manager prototype is in `src/manager/`. It creates local profiles and launches the selected Chromium executable with a unique `--user-data-dir`.
 - The manager has English/Russian labels and light/dark themes.
 
-**Important:** installer source and packaging workflow are now committed, but `ADB-Setup.exe` has not yet been compiled or tested. The Chromium engine has not yet been built on the dedicated Windows runner, and the C# manager still needs a successful Windows CI confirmation. The profile manager is an initial component, not the final integrated Chromium shell. Chromium currently supplies the tabs and address bar. Do not treat this as a release-ready browser yet.
+**Important:** installer source and packaging workflow are now committed, but `ADB-Setup.exe` has not yet been compiled or tested. The Chromium engine has not yet been built on the dedicated Windows runner. The C# manager has passed its Windows CI compile/publish check. The profile manager is an initial component, not the final integrated Chromium shell. Chromium currently supplies the tabs and address bar. Do not treat this as a release-ready browser yet.
 
 ## Windows installer
 
