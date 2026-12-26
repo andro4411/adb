@@ -24,13 +24,13 @@ try {
   $actual = (git rev-parse HEAD).Trim()
   if ($actual -ne $Expected) { Stop-Build "Source integrity check failed: expected $Expected, got $actual." }
   $repoRoot = Split-Path -Parent $PSScriptRoot
-  $brandSource = Join-Path $repoRoot "build\branding\BRANDING"
-  if (-not (Test-Path $brandSource)) { Stop-Build "ADB branding file is missing: $brandSource" }
-  Copy-Item -Force $brandSource (Join-Path $src "chrome\app\theme\chromium\BRANDING")
   if ($Sync -or -not (Test-Path "out\ADB\args.gn")) {
     & (Join-Path $depot "gclient.bat") sync --with_branch_heads --with_tags
     if ($LASTEXITCODE -ne 0) { Stop-Build "gclient sync failed." }
   }
+  $brandSource = Join-Path $repoRoot "build\branding\BRANDING"
+  if (-not (Test-Path $brandSource)) { Stop-Build "ADB branding file is missing: $brandSource" }
+  Copy-Item -Force $brandSource (Join-Path $src "chrome\app\theme\chromium\BRANDING")
   $patchPath = Join-Path $repoRoot "patches\chromium\0001-adb-browser-desktop-palette.patch"
   if (-not (Test-Path $patchPath)) { Stop-Build "ADB Chromium UI patch is missing: $patchPath" }
   & git apply --check $patchPath 2>$null
