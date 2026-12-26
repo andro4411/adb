@@ -1,0 +1,28 @@
+diff --git a/chrome/browser/ui/color/chrome_color_mixer.cc b/chrome/browser/ui/color/chrome_color_mixer.cc
+--- a/chrome/browser/ui/color/chrome_color_mixer.cc
++++ b/chrome/browser/ui/color/chrome_color_mixer.cc
+@@ -1226,6 +1226,20 @@
+   mixer[kColorReadAnythingFullPageScrollbarLowContrastDark] = {
+       SkColorSetRGB(0xC7, 0xC7, 0xC7)};
+ 
++  // ADB Browser desktop palette. Custom user themes remain untouched.
++  if (!key.custom_theme) {
++    mixer[ui::kColorFrameActive] = {
++        dark_mode ? SkColorSetRGB(0x10, 0x13, 0x20)
++                  : SkColorSetRGB(0xE8, 0xED, 0xFA)};
++    mixer[ui::kColorFrameInactive] = {
++        dark_mode ? SkColorSetRGB(0x17, 0x1B, 0x2A)
++                  : SkColorSetRGB(0xF1, 0xF4, 0xFC)};
++    mixer[kColorToolbar] = {
++        dark_mode ? SkColorSetRGB(0x17, 0x1B, 0x2A)
++                  : SkColorSetRGB(0xF7, 0xF9, 0xFF)};
++    mixer[kColorLocationBarBackground] = {
++        dark_mode ? SkColorSetRGB(0x24, 0x2B, 0x3D) : SK_ColorWHITE};
++    mixer[kColorLocationBarBackgroundHovered] = {
++        dark_mode ? SkColorSetRGB(0x30, 0x3A, 0x52)
++                  : SkColorSetRGB(0xEE, 0xF2, 0xFF)};
++  }
++
+   // Apply high contrast recipes if necessary.
+   if (!ShouldApplyHighContrastColors(key)) {
+     return;
