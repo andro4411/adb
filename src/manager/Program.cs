@@ -186,8 +186,17 @@ internal sealed class MainForm : Form
         if (profile == null) return;
         if (!File.Exists(preferences.ChromiumPath))
         {
-            SelectChromium();
-            if (!File.Exists(preferences.ChromiumPath)) return;
+            string bundledChromium = Path.Combine(AppContext.BaseDirectory, "Browser", "chrome.exe");
+            if (File.Exists(bundledChromium))
+            {
+                preferences.ChromiumPath = bundledChromium;
+                SavePreferences();
+            }
+            else
+            {
+                SelectChromium();
+                if (!File.Exists(preferences.ChromiumPath)) return;
+            }
         }
         string folder = Path.Combine(ProfilesDir, profile.Id);
         Directory.CreateDirectory(folder);
