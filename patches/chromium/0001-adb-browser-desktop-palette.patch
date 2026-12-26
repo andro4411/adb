@@ -1,7 +1,7 @@
 diff --git a/chrome/browser/ui/color/chrome_color_mixer.cc b/chrome/browser/ui/color/chrome_color_mixer.cc
 --- a/chrome/browser/ui/color/chrome_color_mixer.cc
 +++ b/chrome/browser/ui/color/chrome_color_mixer.cc
-@@ -1226,6 +1226,20 @@
+@@ -1226,6 +1226,24 @@
    mixer[kColorReadAnythingFullPageScrollbarLowContrastDark] = {
        SkColorSetRGB(0xC7, 0xC7, 0xC7)};
  
