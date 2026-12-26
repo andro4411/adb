@@ -9,7 +9,7 @@ ADB Browser is a Windows-first browser project built directly on Chromium, with 
 - Geometric ADB identity with restrained cyan, electric-blue, and violet neon accents.
 - Local profiles with separate Chromium user-data directories.
 - Windows 10/11 x64 first-release target.
-- Branded Windows installer planned after the browser build and integration tests.
+- Windows installer packaging is defined in `installer/ADB-Browser.iss`; its output filename is `ADB-Setup.exe`.
 
 ## Current implementation
 
@@ -19,7 +19,13 @@ ADB Browser is a Windows-first browser project built directly on Chromium, with 
 - A first Windows profile-manager prototype is in `src/manager/`. It creates local profiles and launches the selected Chromium executable with a unique `--user-data-dir`.
 - The manager has English/Russian labels and light/dark themes.
 
-**Important:** the Chromium engine has not yet been compiled in this repository's build environment, and the C# manager has not yet been confirmed by a successful Windows CI run. The profile manager is a first implementation step, not the final integrated Chromium shell. Chromium currently supplies the browser tabs and address bar. No release-ready installer exists yet.
+**Important:** installer source and packaging workflow are now committed, but `ADB-Setup.exe` has not yet been compiled or tested. The Chromium engine has not yet been built on the dedicated Windows runner, and the C# manager still needs a successful Windows CI confirmation. The profile manager is an initial component, not the final integrated Chromium shell. Chromium currently supplies the tabs and address bar. Do not treat this as a release-ready browser yet.
+
+## Windows installer
+
+The Inno Setup project is `installer/ADB-Browser.iss`. It creates a per-user installer named `ADB-Setup.exe`, with English and Russian setup languages, Start Menu shortcut, optional desktop shortcut, and standard Windows uninstall registration. It installs the manager and the staged Chromium runtime. Profile data is stored separately in `%LOCALAPPDATA%\\ADB Browser` and is intentionally not removed by uninstall.
+
+Run the manual `Build ADB-Setup.exe` workflow on the dedicated self-hosted runner labelled `windows`, `x64`, `chromium-build`. The workflow builds Chromium, publishes the profile manager, stages runtime files, compiles the installer, and uploads `ADB-Setup.exe` as a workflow artifact. The runner must have the Chromium toolchain and Chocolatey available.
 
 ## Build
 

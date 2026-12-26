@@ -5,7 +5,7 @@
 #define MyManagerExe "ADB-Browser-Manager.exe"
 
 [Setup]
-AppId={{9D86F02D-5A1C-4C4C-9B8C-ADB159000001}
+AppId={{9D86F02D-5A1C-4C4C-9B8C-ADB159000001}}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppPublisher={#MyAppPublisher}
