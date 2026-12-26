@@ -10,9 +10,9 @@ A release must use an explicit stable Chromium tag or commit. Floating revisions
 
 ### Browser shell
 
-The first native Windows UI customization is implemented as a patch against the pinned Chromium source. It applies the ADB light/dark palette to the native frame, tab-strip frame, toolbar, and location field through Chromium's color provider. It preserves custom user themes and the Windows high-contrast override. The current patch changes visual colors, not tab geometry, button arrangement, or the underlying Views widget hierarchy.
+Native desktop customization is implemented as ordered patches against the pinned Chromium source. The first patch applies the ADB light/dark frame, toolbar, and location-field palette. The second patch refines native tab geometry (slightly narrower tabs, more rounded upper corners, and lighter separators), gives toolbar glyphs a cyan hover/active accent, and restyles the app-menu section surfaces. All controls remain Chromium Views widgets, so tab dragging, hit testing, accessibility, menu commands, and native window behavior continue to use Chromium's own implementation.
 
-The next shell stages are to customize the tab shape/spacing, toolbar control layout, window icon/title resources, and product menu while retaining Chromium's native Views architecture. No external Chrome/Edge runtime or embedded WebView is used.
+Both patches leave custom user themes on Chromium's original color path. The Windows high-contrast override remains later in the color-mixer pipeline. This stage does not replace the actual vector glyph artwork or Windows window/product icon assets; it changes the color treatment and native tab silhouette only. No external Chrome/Edge runtime or embedded WebView is used.
 
 ### Profile service
 
