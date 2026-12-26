@@ -1,0 +1,35 @@
+name: Windows Chromium build
+on:
+  workflow_dispatch:
+    inputs:
+      sync_deps:
+        description: Re-sync Chromium dependencies
+        required: true
+        default: false
+        type: boolean
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: [self-hosted, windows, x64, chromium-build]
+    timeout-minutes: 1440
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify host
+        shell: pwsh
+        run: |
+          Get-CimInstance Win32_OperatingSystem | Select-Object Caption, Version, OSArchitecture
+          Get-CimInstance Win32_ComputerSystem | Select-Object TotalPhysicalMemory
+          Get-PSDrive -PSProvider FileSystem | Select-Object Name, Free
+      - name: Bootstrap
+        shell: pwsh
+        run: ./scripts/bootstrap-windows.ps1
+      - name: Build
+        shell: pwsh
+        run: ./scripts/build-chromium.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: adb-browser-chromium-win-x64
+          path: D:\ADB-Browser-Build\chromium\src\out\ADB\chrome.exe
+          if-no-files-found: error
+          retention-days: 7

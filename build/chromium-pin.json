@@ -1,0 +1,1 @@
+{"chromium_version":"159.0.8154.112","chromium_tag":"refs/tags/159.0.8154.112","chromium_commit":"320e043c27115e490236803d38a3bac84239eff5","target_os":"win","target_cpu":"x64","build_configuration":"Release","gn_args":["target_os=\"win\"","target_cpu=\"x64\"","is_debug=false","is_component_build=false","symbol_level=1","is_chrome_branded=false","enable_nacl=false"]}
