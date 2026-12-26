@@ -23,7 +23,8 @@ try {
   if ($LASTEXITCODE -ne 0) { Stop-Build "Failed to checkout pinned source tag." }
   $actual = (git rev-parse HEAD).Trim()
   if ($actual -ne $Expected) { Stop-Build "Source integrity check failed: expected $Expected, got $actual." }
-  $brandSource = Join-Path $BuildRoot "repo\build\branding\BRANDING"
+  $repoRoot = Split-Path -Parent $PSScriptRoot
+  $brandSource = Join-Path $repoRoot "build\branding\BRANDING"
   if (-not (Test-Path $brandSource)) { Stop-Build "ADB branding file is missing: $brandSource" }
   $brandTargetDir = Join-Path $src "chrome\app\theme\adb"
   New-Item -ItemType Directory -Force -Path $brandTargetDir | Out-Null
