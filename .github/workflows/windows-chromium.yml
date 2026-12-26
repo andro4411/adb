@@ -26,7 +26,9 @@ jobs:
         run: ./scripts/bootstrap-windows.ps1
       - name: Build
         shell: pwsh
-        run: ./scripts/build-chromium.ps1
+        run: |
+          if ("${{ inputs.sync_deps }}" -eq "true") { ./scripts/build-chromium.ps1 -Sync }
+          else { ./scripts/build-chromium.ps1 }
       - uses: actions/upload-artifact@v4
         with:
           name: adb-browser-chromium-win-x64

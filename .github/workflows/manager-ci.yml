@@ -1,0 +1,28 @@
+name: Manager build check
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/manager/**"
+      - "scripts/build-manager.ps1"
+      - ".github/workflows/manager-ci.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build-manager:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Compile and publish manager
+        shell: pwsh
+        run: ./scripts/build-manager.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: adb-browser-manager-prototype
+          path: dist/manager/ADB-Browser-Manager.exe
+          if-no-files-found: error
+          retention-days: 7
