@@ -108,13 +108,13 @@ diff --git a/chrome/app/vector_icons/BUILD.gn b/chrome/app/vector_icons/BUILD.gn
 @@ -18,4 +18,10 @@ aggregate_vector_icons("chrome_vector_icons") {
      "account_circle_old.icon",
      "account_manage_chrome_refresh_old.icon",
+     "acute.icon",
 +    "adb_back.icon",
 +    "adb_close.icon",
 +    "adb_forward.icon",
 +    "adb_menu.icon",
 +    "adb_reload.icon",
 +    "adb_stop.icon",
-     "acute.icon",
      "add.icon",
 diff --git a/chrome/browser/ui/views/toolbar/back_forward_button.cc b/chrome/browser/ui/views/toolbar/back_forward_button.cc
 --- a/chrome/browser/ui/views/toolbar/back_forward_button.cc
